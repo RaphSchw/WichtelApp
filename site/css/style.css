@@ -159,3 +159,15 @@ details.more summary{min-height:44px}
 .who{display:inline-flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:#ffe3e1;flex-wrap:wrap}.who button{min-height:36px;padding:4px 12px;background:rgba(0,0,0,.2);color:#fff;font-weight:500}
 .login{max-width:520px;margin:0 auto;text-align:center;align-items:center}
 .login .pri{font-size:18px;min-height:56px;padding:10px 28px}
+/* Sprachauswahl */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.langbar{position:absolute;top:14px;right:max(2vw,10px);z-index:3}
+header .langbar{position:relative;top:auto;right:auto;z-index:3;display:flex;justify-content:flex-end;max-width:1240px;margin:6px auto 0}
+.stage>.langbar{top:14px}
+.langsel select{font:inherit;font-size:15px;font-weight:500;min-height:40px;padding:4px 30px 4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;color:#fff;appearance:none;-webkit-appearance:none;cursor:pointer}
+.langsel select option{color:#2a1a1a;background:#fff}
+.langsel select:focus-visible,.mlang:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select.mlang{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);flex:none}
+.opts select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.opts label.f{display:flex;flex-direction:column;gap:4px;cursor:default}
+.dist li .acts .wa{white-space:normal;text-align:center;line-height:1.2;padding:8px 12px}

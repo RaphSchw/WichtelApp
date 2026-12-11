@@ -3,6 +3,7 @@
 Auslosung für Wichtel-Runden: Die Spielleitung trägt die Namen ein, lost aus und schickt jeder Person einen persönlichen Link – per WhatsApp oder als kopierte Nachricht. Wer den Link öffnet, sieht nur, wen er oder sie beschenkt. Gäste brauchen kein Konto.
 
 - **Gastseite** (`/`): zeigt nur das eigene Los. Die Daten stecken im Link selbst, die Seite greift nie auf die Datenbank zu.
+- **Sprachen:** Deutsch und Französisch, umschaltbar auf beiden Seiten. Jede Person bekommt ihre Nachricht in ihrer eigenen Sprache; die Gastseite öffnet in dieser Sprache. Texte stehen in `site/src/i18n.js` – neue Texte immer in beiden Sprachen eintragen (ein Test prüft das).
 - **Spielleitung** (`/orga/`): Anmeldung mit Google, mehrere Runden, Auslosung mit Ausnahmen („darf nicht ziehen“), Versand per WhatsApp oder „Gerät herumreichen“ mit PIN. Gespeichert in Firebase Firestore.
 
 ## Aufbau
@@ -12,6 +13,7 @@ site/                 # wird auf GitHub Pages veröffentlicht
   index.html          # Gastseite
   orga/index.html     # Spielleitung
   src/core.js         # Auslosung, Links, Nachrichten (ohne DOM, unit-getestet)
+  src/i18n.js         # Übersetzungen Deutsch/Französisch
   src/guest.js        # Gastseite
   src/orga.js         # Oberfläche der Spielleitung
   src/store-firebase.js  # Speicher: Firestore + Google-Anmeldung
@@ -21,6 +23,7 @@ firestore.rules       # Zugriffsregeln: jede Person nur ihre eigenen Daten
 tests/unit/           # Node-Tests für core.js
 tests/e2e/            # Browser-Tests (Playwright) mit Test-Speicher
 tests/emulator/       # Regeln + echter Speicherweg gegen den Firebase-Emulator
+tests/fixtures/v1.json  # Runde + Links aus der Version vor der Übersetzung (nicht neu erzeugen)
 ```
 
 ## Einrichtung

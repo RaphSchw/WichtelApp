@@ -1,4 +1,5 @@
 // Gemeinsame Logik für Gastseite und Spielleitung. Keine DOM-Zugriffe außer in snowSvg (liefert nur einen String).
+import { tr, isLang } from './i18n.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const fmtDate = d => { if (!d) return ''; const [y, m, t] = d.split('-'); return `${t}.${m}.${y}`; };
@@ -53,16 +54,20 @@ export function draw(g, rnd = Math.random) {
 }
 
 export const recipient = (g, p) => { const m = g.res && unpack(g.res); return m ? m[p] : null; };
-export const guestPayload = (g, p) => [g.name, p, recipient(g, p), g.budget, g.date, g.round || 1, g.drawnAt || '', g.org || ''];
-export const linkFor = (g, p, base) => `${base.replace(/#.*$/, '')}#w-${pack(guestPayload(g, p))}`;
-export function messageFor(g, p, base) {
-  const who = (g.org || '').trim(), t = g.name ? ` für „${g.name}“` : '';
-  let m = `Hallo ${p}! 🎁\n\n${who ? `${who} hat die Wichtel-Auslosung${t} gemacht` : `Die Wichtel-Auslosung${t} ist fertig`} (Auslosung Nr. ${g.round || 1}${g.drawnAt ? ` vom ${fmtDate(g.drawnAt)}` : ''}).`;
-  if (g.budget) m += ` Budget: ${g.budget} €.`;
-  if (g.date) m += ` Bescherung: ${fmtDate(g.date)}.`;
-  return m + `\n\nÜber diesen Link siehst du, wen du beschenkst. Er ist nur für dich, zeigt nur einen Namen und braucht keine Anmeldung:\n${linkFor(g, p, base)}`;
+/** Sprache für die Nachricht an eine Person: eigene Auswahl, sonst Voreinstellung der Runde, sonst Deutsch (alte Runden). */
+export const personLang = (g, p) => { const l = (g.langs || {})[p] || g.lang; return isLang(l) ? l : 'de'; };
+
+// Link-Inhalt: [Runde, Name, Beschenkte, Budget, Datum, Nr., Ausgelost-am, Organisator, Sprache].
+// Neue Felder nur HINTEN anhängen – alte Links (ohne Sprache) müssen weiter funktionieren.
+export const guestPayload = (g, p, lang = personLang(g, p)) => [g.name, p, recipient(g, p), g.budget, g.date, g.round || 1, g.drawnAt || '', g.org || '', lang];
+export const linkFor = (g, p, base, lang) => `${base.replace(/#.*$/, '')}#w-${pack(guestPayload(g, p, lang))}`;
+export function messageFor(g, p, base, lang = personLang(g, p)) {
+  return tr(lang, 'message', {
+    p, who: (g.org || '').trim(), t: g.name || '', n: g.round || 1, d: fmtDate(g.drawnAt),
+    budget: g.budget, date: fmtDate(g.date), link: linkFor(g, p, base, lang),
+  });
 }
-export const waLink = (g, p, base) => 'https://wa.me/?text=' + encodeURIComponent(messageFor(g, p, base));
+export const waLink = (g, p, base, lang) => 'https://wa.me/?text=' + encodeURIComponent(messageFor(g, p, base, lang));
 
 export async function hashPin(g, p, pin) {
   const t = 'wichtel|' + g.id + '|' + p + '|' + pin;
@@ -70,8 +75,8 @@ export async function hashPin(g, p, pin) {
   return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
-export function newGroup(name, org = '') {
-  return {id: uid(), name: name || '', org, round: 0, drawnAt: '', budget: '', date: '', people: [], ex: {}, mutual: true, noswap: true,
+export function newGroup(name, org = '', lang = 'de') {
+  return {id: uid(), name: name || '', org, lang, langs: {}, round: 0, drawnAt: '', budget: '', date: '', people: [], ex: {}, mutual: true, noswap: true,
     res: null, opened: [], pins: {}, tries: {}, sent: [], archived: false, created: Date.now(), updated: Date.now()};
 }
 export function clearDraw(g) { g.res = null; g.opened = []; g.pins = {}; g.tries = {}; g.sent = []; }

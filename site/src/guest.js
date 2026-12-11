@@ -1,51 +1,72 @@
 import { esc, fmtDate, unpack, snowSvg } from './core.js';
+import { t, setLang, detectLang, langSelectHtml } from './i18n.js';
 
 const app = document.getElementById('app');
+let opened = false;
+
+function frame(inner) {
+  return `<div class="stage" style="position:relative">${snowSvg(60)}<div class="langbar">${langSelectHtml()}</div>${inner}</div>`;
+}
 
 export function notice() {
   document.body.className = 'red';
-  app.innerHTML = `<div class="stage" style="position:relative">${snowSvg(50)}<h1 style="position:relative">Frohe Weihnachten!</h1>
-    <p class="sub" style="position:relative">Um dein Wichtel-Los zu sehen, öffne bitte den persönlichen Link aus deiner Nachricht.</p></div>`;
+  document.title = t('guestTitle');
+  app.innerHTML = frame(`<h1 style="position:relative">${t('xmas')}</h1><p class="sub" style="position:relative">${t('noticeText')}</p>`);
 }
 
 export function guestView(token) {
   document.body.className = 'red';
+  document.title = t('guestTitle');
   const o = unpack(token);
   if (!Array.isArray(o) || !o[1] || !o[2]) {
-    app.innerHTML = `<div class="stage" style="position:relative">${snowSvg(50)}<h1 style="position:relative">Hoppla!</h1>
-      <p class="sub" style="position:relative">Dieser Wichtel-Link ist unvollständig. Bitte öffne den Link noch einmal direkt aus deiner Nachricht.</p></div>`;
+    app.innerHTML = frame(`<h1 style="position:relative">${t('oops')}</h1><p class="sub" style="position:relative">${t('badLink')}</p>`);
     return;
   }
-  const [t, g, r, b, d, n, da, org] = o;
-  app.innerHTML = `<div class="stage" style="position:relative">${snowSvg(60)}
+  const [tt, g, r, b, d, n, da, org] = o;
+  app.innerHTML = frame(`
     <div style="position:relative;display:flex;flex-direction:column;gap:10px;align-items:center">
-      <h1>Hallo ${esc(g)}!</h1>
-      <p class="sub">${org ? `${esc(org)} hat${t ? ` für „${esc(t)}“` : ''} ausgelost – hier ist dein Los.` : `Dein Wichtel-Los${t ? ` für „${esc(t)}“` : ''} ist da.`}</p>
+      <h1>${esc(t('hello', g))}</h1>
+      <p class="sub">${org ? esc(t('guestSubOrg', org, tt)) : esc(t('guestSub', tt))}</p>
     </div>
-    <div class="envl" id="envl" style="position:relative">
+    <div class="envl${opened ? ' open' : ''}" id="envl" style="position:relative">
       <div class="e-back"></div>
-      <div class="e-letter"><small>Du beschenkst</small><b>${esc(r)}</b></div>
+      <div class="e-letter"><small>${t('youGiveTo')}</small><b>${esc(r)}</b></div>
       <div class="e-front"></div><div class="e-flap"></div><span class="e-seal">★</span>
     </div>
-    <div id="after" style="position:relative;display:flex;flex-direction:column;gap:14px;align-items:center;width:100%">
-      <button class="pri" id="openEnv">Umschlag öffnen</button>
-      <p class="note">Schau am besten allein auf den Bildschirm.</p>
-    </div>
-  </div>`;
-  document.getElementById('openEnv').addEventListener('click', () => {
-    document.getElementById('envl').classList.add('open');
-    const meta = [b ? `<span>Budget <b>${esc(b)} €</b></span>` : '', d ? `<span>Bescherung <b>${esc(fmtDate(d))}</b></span>` : ''].join('');
-    document.getElementById('after').innerHTML = `<div class="reveal pop" style="animation-delay:.9s;animation-fill-mode:backwards">
-      <p style="margin:0;font-size:18px">Du beschenkst <b>${esc(r)}</b>.</p>
+    <div id="after" style="position:relative;display:flex;flex-direction:column;gap:14px;align-items:center;width:100%"></div>`);
+  const after = document.getElementById('after');
+  const showResult = animate => {
+    const meta = [b ? `<span>${t('budgetHtml', esc(b))}</span>` : '', d ? `<span>${t('giftDayHtml', esc(fmtDate(d)))}</span>` : ''].join('');
+    after.innerHTML = `<div class="reveal${animate ? ' pop' : ''}"${animate ? ' style="animation-delay:.9s;animation-fill-mode:backwards"' : ''}>
+      <p style="margin:0;font-size:18px">${t('youGiveSentence', esc(r))}</p>
       ${meta ? `<div class="meta">${meta}</div>` : ''}
-      <p class="hint">Psst – nicht verraten! Über diesen Link kannst du dein Los jederzeit wieder ansehen.</p>
-      ${n ? `<p class="hint">Auslosung Nr. ${esc(n)}${da ? ` vom ${esc(fmtDate(da))}` : ''}</p>` : ''}</div>`;
+      <p class="hint">${t('psst')}</p>
+      ${n ? `<p class="hint">${esc(t('roundNoOn', n, da ? fmtDate(da) : ''))}</p>` : ''}</div>`;
+  };
+  if (opened) { showResult(false); return; }
+  after.innerHTML = `<button class="pri" id="openEnv">${t('openEnv')}</button><p class="note">${t('lookAlone')}</p>`;
+  document.getElementById('openEnv').addEventListener('click', () => {
+    opened = true;
+    document.getElementById('envl').classList.add('open');
+    showResult(true);
   });
 }
 
+function token() { const h = location.hash.slice(1); return h.startsWith('w-') ? h.slice(2) : null; }
 function route() {
-  const h = location.hash.slice(1);
-  if (h.startsWith('w-')) guestView(h.slice(2)); else notice();
+  const tok = token();
+  if (tok) guestView(tok); else notice();
 }
-window.addEventListener('hashchange', route);
+
+// Sprache: eigene Auswahl → Sprache aus dem Link (von der Spielleitung gewählt) → Browsersprache.
+const payload = token() && unpack(token());
+setLang(detectLang(Array.isArray(payload) ? payload[8] : undefined));
+
+app.addEventListener('change', e => {
+  if (e.target.id !== 'lang') return;
+  setLang(e.target.value, true);
+  route();
+  const sel = document.getElementById('lang'); sel && sel.focus();
+});
+window.addEventListener('hashchange', () => { opened = false; route(); });
 route();

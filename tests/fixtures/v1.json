@@ -1,0 +1,50 @@
+{
+  "note": "Daten aus der Version vor der Übersetzung (Dezember 2026). Nicht neu erzeugen: der Test prüft, dass alte Runden und alte Links weiter funktionieren.",
+  "group": {
+    "id": "v1group",
+    "name": "Familie 2026",
+    "org": "Lisa",
+    "round": 2,
+    "drawnAt": "2026-11-22",
+    "budget": "25",
+    "date": "2026-12-24",
+    "people": [
+      "Anna",
+      "Ben",
+      "Clara",
+      "Jürgen"
+    ],
+    "ex": {
+      "Anna": [
+        "Ben"
+      ],
+      "Ben": [
+        "Anna"
+      ]
+    },
+    "mutual": true,
+    "noswap": true,
+    "res": "brfsebq2arhfidzqb4erybchjjhc2bqfi5guwknlzalqwc2dkfhuulijaqka2tkzjetreb2birlc7l6sl4kambsml5dsoaqbajerq",
+    "opened": [],
+    "pins": {},
+    "tries": {},
+    "sent": [
+      "Anna"
+    ],
+    "archived": false,
+    "created": 1763800000000,
+    "updated": 1763800000000
+  },
+  "expected": {
+    "Anna": "Clara",
+    "Ben": "Jürgen",
+    "Clara": "Ben",
+    "Jürgen": "Anna"
+  },
+  "guestTokens": {
+    "Anna": "frfskcizbqaaosctkfmfyu2hjjhc4difarkukqjldacb4dypl5avuw2hjfcf4x2rlveemw2oljaeoqc4afivcwc4knefoxkckfmuow2lf4aqobcogm",
+    "Ben": "frfskcizbqaaosctkfmfyu2hjjhc2bqfi5nuwknlzalqwc2dkfhuuxcqi5fe4xktlfjvuwcrivdfctscd5pucws6k5juwxk6jzmvovkfiesb2fqnjrya",
+    "Clara": "frfskcizbqaaosctkfmfyu2hjjhcydykc4lewt2kgyaaetabkfiv2tcji5kfyxkvizkekrcrlrlesxscb5avgwsyjbkfoqk5kfeusvjfbinrkrzr",
+    "Jürgen": "frfskcizbqaaosctkfmfyu2hjjhcligxc4iaydkklbds2acdcjauitcxkbceatkrlnlucrcsljmvowcmafau6ss4kvlvaqk6kjdforklj5fdqda7b4hs4"
+  }
+}
