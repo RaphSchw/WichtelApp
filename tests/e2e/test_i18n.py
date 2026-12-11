@@ -137,7 +137,14 @@ def test_franzoesisch_passt_auf_kleine_handys(page, base_url):
     page.set_viewport_size({"width": 360, "height": 740})
     login(page, base_url)
     page.select_option("#lang", "fr")
-    sel, h1 = page.locator("header .langsel").bounding_box(), page.locator("header h1").bounding_box()
+    page.wait_for_function("document.querySelector('header h1')?.textContent === 'Mes groupes Secret Santa'")
+    page.wait_for_timeout(500)  # Liste zeichnet nach dem ersten Laden noch einmal neu
+    sel = h1 = None
+    for _ in range(10):
+        sel, h1 = page.locator("header .langsel").bounding_box(), page.locator("header h1").bounding_box()
+        if sel and h1:
+            break
+        page.wait_for_timeout(100)
     assert sel["y"] + sel["height"] <= h1["y"], "Sprachauswahl darf den Titel nicht verdecken"
     page.click("#newg")
     page.fill("#g-org", "Lisa")
